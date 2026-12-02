@@ -1,0 +1,3 @@
+ALTER TABLE recipes
+ADD COLUMN effective_from TIMESTAMPTZ,
+ADD COLUMN effective_to TIMESTAMPTZ;

@@ -8,6 +8,7 @@ import database
 
 
 class TestDatabase(unittest.TestCase):
+    """驗證本機環境載入、環境選擇及 PostgreSQL 連線設定。"""
     def test_load_local_env_sets_missing_variables(self):
         with tempfile.TemporaryDirectory() as directory:
             env_file = Path(directory) / ".env.local"
@@ -45,7 +46,12 @@ class TestDatabase(unittest.TestCase):
             self.assertEqual(dict(os.environ), {})
 
     def test_get_database_config_requires_password(self):
-        with patch.dict(os.environ, {}, clear=True):
+        # 設定有效環境後，再驗證缺少密碼會產生對應錯誤。
+        with patch.dict(
+            os.environ,
+            {"DB_ENV": "development"},
+            clear=True,
+        ):
             with self.assertRaisesRegex(
                 RuntimeError,
                 "請設定 DB_PASSWORD",
@@ -54,6 +60,7 @@ class TestDatabase(unittest.TestCase):
 
     def test_get_database_config_uses_environment_values(self):
         env = {
+            "DB_ENV": "testing",
             "DB_PASSWORD": "secret",
             "DB_HOST": "db.example",
             "DB_PORT": "6543",
@@ -67,14 +74,22 @@ class TestDatabase(unittest.TestCase):
                 {
                     "host": "db.example",
                     "port": 6543,
-                    "dbname": "cafe_test",
+                    "dbname": "virtual_cafe_world_test",
                     "user": "tester",
                     "password": "secret",
                 },
             )
 
     def test_get_database_config_uses_defaults(self):
-        with patch.dict(os.environ, {"DB_PASSWORD": "secret"}, clear=True):
+        # 未指定連線參數時，應使用預設主機、連接埠與開發資料庫名稱。
+        with patch.dict(
+            os.environ,
+            {
+                "DB_ENV": "development",
+                "DB_PASSWORD": "secret",
+            },
+            clear=True,
+        ):
             config = database.get_database_config()
 
             self.assertEqual(config["host"], "localhost")

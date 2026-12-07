@@ -23,6 +23,7 @@ RECIPE_QUERY = """
     LIMIT 1
 """
 
+# 查詢配方明細時使用物件列映射，方便取得具名欄位。
 RECIPE_DETAILS_QUERY = """
     SELECT
         r.recipe_id,
@@ -43,6 +44,7 @@ RECIPE_DETAILS_QUERY = """
 
 
 class RecipeDetail(TypedDict):
+    """配方明細中的單一原料資料型別。"""
     recipe_id: int
     recipe_name: str
     version: int
@@ -78,6 +80,7 @@ def calculate_recipe_cost(details: list[RecipeDetail]) -> Decimal:
     """計算配方原料成本"""
     total_cost = Decimal("0")
 
+    # 使用 Decimal 逐項計算，避免浮點數帶來的金額誤差。
     for item in details:
         ingredient_cost = item["quantity"] * item["unit_cost"]
         total_cost += ingredient_cost
